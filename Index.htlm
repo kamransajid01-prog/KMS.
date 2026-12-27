@@ -1,0 +1,463 @@
+
+<!doctype html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KMS — Kamran Medical Store</title>
+<style>
+:root{--g:#075b45;--gold:#c9a44c;--bg:#f3f6f4;--line:#dce5df}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#17231f;font-family:Arial,sans-serif}
+header{background:linear-gradient(120deg,#063d2f,#0b7658);color:white;padding:16px;display:flex;align-items:center;gap:12px}
+.logo{width:58px;height:58px;border:2px solid var(--gold);border-radius:14px;background:#082e25;display:grid;place-items:center;font-weight:900;font-size:20px}
+h1{font-size:21px;margin:0 0 5px}
+.wrap{max-width:1150px;margin:auto;padding:12px}
+nav{display:flex;gap:6px;overflow:auto;padding:10px 0}
+button{border:0;border-radius:8px;padding:10px 13px;background:var(--g);color:#fff;cursor:pointer;font-size:14px;white-space:nowrap}
+nav button{background:white;color:var(--g);border:1px solid var(--line)}
+nav button.active{background:var(--g);color:white}
+.panel{display:none}
+.panel.active{display:block}
+.card,.form{background:white;border:1px solid var(--line);border-radius:12px;padding:13px;margin:10px 0;box-shadow:0 2px 7px #0001}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.fields{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.metric{font-size:23px;font-weight:bold;color:var(--g);margin-top:6px}
+h2{color:var(--g);font-size:18px;margin:3px 0 12px}
+label{font-size:13px;display:block;margin:5px 0}
+input,select{width:100%;padding:10px;border:1px solid #cbd8d0;border-radius:8px;font-size:15px}
+.actions,.toolbar{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.secondary{background:#e8efeb;color:var(--g)}
+.danger{background:#a92b22}
+.tablewrap{overflow:auto;background:#fff;border:1px solid var(--line);border-radius:9px}
+table{width:100%;border-collapse:collapse;min-width:620px}
+td,th{padding:9px;border-bottom:1px solid var(--line);text-align:right;font-size:13px}
+th{background:#edf4ef}
+.muted{color:#68766e;font-size:13px}
+.notice{background:#fff4d7;padding:9px;border-radius:8px;margin:6px 0}
+.bill{background:#fff;padding:15px;margin:12px auto;max-width:700px;border:1px solid #ddd}
+.center{text-align:center}
+@media(max-width:700px){.grid{grid-template-columns:repeat(2,1fr)}.fields{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:430px){.fields{grid-template-columns:1fr}.wrap{padding:8px}}
+@media print{
+header,nav,.no-print,footer{display:none!important}
+body{background:white}
+.panel{display:none!important}
+#sell.panel{display:block!important}
+.form{display:none!important}
+.bill{border:0}
+}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">KMS</div>
+<div>
+<h1>KMS — کامران میڈیکل اسٹور</h1>
+<small id="headInfo">آف لائن میڈیکل اسٹور مینجمنٹ</small>
+</div>
+</header>
+
+<div class="wrap">
+<nav class="no-print">
+<button class="active" data-tab="home">ڈیش بورڈ</button>
+<button data-tab="med">ادویات / اسٹاک</button>
+<button data-tab="buy">خریداری</button>
+<button data-tab="sell">فروخت / بل</button>
+<button data-tab="party">کسٹمر / سپلائر</button>
+<button data-tab="report">رپورٹس</button>
+<button data-tab="setting">سیٹنگز / بیک اپ</button>
+</nav>
+
+<section id="home" class="panel active">
+<div class="grid">
+<div class="card">کل ادویات<div class="metric" id="count">0</div></div>
+<div class="card">کل اسٹاک<div class="metric" id="stock">0</div></div>
+<div class="card">آج کی فروخت<div class="metric" id="todaySales">0</div></div>
+<div class="card">آج کا منافع<div class="metric" id="todayProfit">0</div></div>
+</div>
+<div class="card">
+<h2>ایکسپائری / کم اسٹاک الرٹس</h2>
+<div id="alerts">کوئی الرٹ نہیں۔</div>
+</div>
+</section>
+
+<section id="med" class="panel">
+<div class="form">
+<h2>دوا شامل کریں</h2>
+<div class="fields">
+<div><label>دوا کا نام *</label><input id="mn"></div>
+<div><label>کمپنی</label><input id="mc"></div>
+<div><label>بارکوڈ</label><input id="mb"></div>
+<div><label>بیچ نمبر</label><input id="batch"></div>
+<div><label>ایکسپائری</label><input id="exp" type="date"></div>
+<div><label>کم اسٹاک حد</label><input id="min" type="number" value="5"></div>
+<div><label>خرید قیمت</label><input id="cost" type="number" min="0"></div>
+<div><label>فروخت قیمت</label><input id="price" type="number" min="0"></div>
+<div><label>ابتدائی مقدار</label><input id="qty" type="number" min="0" value="0"></div>
+</div>
+<div class="actions"><button onclick="addMed()">محفوظ کریں</button></div>
+</div>
+<div class="toolbar">
+<input id="searchMed" placeholder="دوا تلاش کریں" oninput="renderM()">
+<button class="secondary" onclick="csv('stock')">Excel CSV</button>
+</div>
+<div class="tablewrap">
+<table>
+<thead><tr><th>دوا</th><th>کمپنی</th><th>بیچ</th><th>ایکسپائری</th><th>مقدار</th><th>خرید</th><th>فروخت</th></tr></thead>
+<tbody id="medRows"></tbody>
+</table>
+</div>
+</section>
+
+<section id="buy" class="panel">
+<div class="form">
+<h2>خریداری / کمپنی انوائس</h2>
+<div class="fields">
+<div><label>سپلائر / کمپنی</label><input id="supplier"></div>
+<div><label>انوائس نمبر</label><input id="invoice"></div>
+<div><label>تاریخ</label><input id="buyDate" type="date"></div>
+<div><label>دوا</label><select id="buyMed"></select></div>
+<div><label>مقدار</label><input id="buyQty" type="number" min="1"></div>
+<div><label>فی یونٹ خرید قیمت</label><input id="buyCost" type="number" min="0"></div>
+</div>
+<div class="actions"><button onclick="buy()">خریداری محفوظ / اسٹاک بڑھائیں</button></div>
+</div>
+<div class="tablewrap">
+<table>
+<thead><tr><th>تاریخ</th><th>سپلائر</th><th>انوائس</th><th>دوا</th><th>مقدار</th><th>کل رقم</th></tr></thead>
+<tbody id="buyRows"></tbody>
+</table>
+</div>
+</section>
+
+<section id="sell" class="panel">
+<div class="form">
+<h2>فروخت / کسٹمر بل</h2>
+<div class="fields">
+<div><label>کسٹمر نام</label><input id="customer" placeholder="واک اِن کسٹمر"></div>
+<div><label>فون نمبر</label><input id="phone" placeholder="03xx-xxxxxxx"></div>
+<div><label>تاریخ</label><input id="saleDate" type="date"></div>
+<div><label>دوا</label><select id="saleMed"></select></div>
+<div><label>مقدار</label><input id="saleQty" type="number" min="1" value="1"></div>
+<div><label>فی یونٹ فروخت قیمت</label><input id="salePrice" type="number" min="0"></div>
+<div><label>ادائیگی</label><select id="payment"><option>نقد</option><option>ادھار</option><option>جزوی</option></select></div>
+<div><label>وصول شدہ رقم</label><input id="paid" type="number" min="0" value="0"></div>
+</div>
+<div class="actions">
+<button onclick="sell()">فروخت محفوظ کریں / بل بنائیں</button>
+<button class="secondary" onclick="printBill()">بل پرنٹ کریں</button>
+</div>
+</div>
+<div class="bill" id="bill">
+<div class="center"><b>KMS — کامران میڈیکل اسٹور</b></div>
+<p>بل ابھی تیار نہیں ہوا۔</p>
+</div>
+</section>
+
+<section id="party" class="panel">
+<div class="form">
+<h2>کسٹمر / سپلائر ریکارڈ</h2>
+<div class="fields">
+<div><label>نام</label><input id="partyName"></div>
+<div><label>فون</label><input id="partyPhone"></div>
+<div><label>قسم</label><select id="partyType"><option value="کسٹمر">کسٹمر</option><option value="سپلائر">سپلائر / کمپنی</option></select></div>
+<div><label>بقایا رقم</label><input id="partyDue" type="number" value="0"></div>
+<div><label>پتہ</label><input id="partyAddress"></div>
+</div>
+<div class="actions"><button onclick="addParty()">محفوظ کریں</button></div>
+</div>
+<div class="tablewrap">
+<table>
+<thead><tr><th>نام</th><th>قسم</th><th>فون</th><th>بقایا</th><th>پتہ</th></tr></thead>
+<tbody id="partyRows"></tbody>
+</table>
+</div>
+</section>
+
+<section id="report" class="panel">
+<div class="toolbar">
+<select id="period" onchange="renderReport()">
+<option value="day">آج</option>
+<option value="month">اس ماہ</option>
+<option value="year">اس سال</option>
+<option value="all">تمام</option>
+</select>
+<button class="secondary" onclick="csv('sales')">فروخت CSV</button>
+<button class="secondary" onclick="csv('buys')">خریداری CSV</button>
+</div>
+<div class="grid">
+<div class="card">فروخت<div class="metric" id="rs">0</div></div>
+<div class="card">خریداری<div class="metric" id="rb">0</div></div>
+<div class="card">منافع<div class="metric" id="rp">0</div></div>
+<div class="card">کسٹمر بقایا<div class="metric" id="rd">0</div></div>
+</div>
+<div class="tablewrap">
+<table>
+<thead><tr><th>تاریخ</th><th>بل</th><th>کسٹمر</th><th>کل</th><th>وصول</th><th>بقایا</th><th>منافع</th></tr></thead>
+<tbody id="reportRows"></tbody>
+</table>
+</div>
+</section>
+
+<section id="setting" class="panel">
+<div class="form">
+<h2>دکان کی سیٹنگز</h2>
+<div class="fields">
+<div><label>دکان کا نام</label><input id="storeName" value="کامران میڈیکل اسٹور"></div>
+<div><label>فون نمبر</label><input id="storePhone" placeholder="اپنا دکان کا نمبر درج کریں"></div>
+<div><label>پتہ</label><input id="storeAddress"></div>
+<div><label>کرنسی</label><input id="currency" value="روپے"></div>
+</div>
+<div class="actions"><button onclick="saveSettings()">سیٹنگز محفوظ کریں</button></div>
+</div>
+<div class="card">
+<h2>ڈیٹا بیک اپ / بحالی</h2>
+<p class="muted">بیک اپ اسی ڈیوائس سے محفوظ رکھیں۔ JSON بیک اپ سے ڈیٹا واپس بحال ہو سکتا ہے۔</p>
+<div class="actions">
+<button onclick="backup()">مکمل بیک اپ ڈاؤن لوڈ</button>
+<button class="secondary" onclick="document.getElementById('restore').click()">بیک اپ بحال</button>
+<input hidden id="restore" type="file" accept="application/json" onchange="restore(event)">
+</div>
+</div>
+<div class="notice">یہ سنگل یوزر آف لائن HTML ورژن ہے۔ ڈیٹا اسی براؤزر میں محفوظ رہتا ہے۔ براؤزر ڈیٹا صاف کرنے سے پہلے بیک اپ لیں۔</div>
+</section>
+
+<footer>KMS — Kamran Medical Store | Offline local records</footer>
+</div>
+
+<script>
+const K='kmsData1';
+let d=JSON.parse(localStorage.getItem(K)||'null')||{
+meds:[],buys:[],sales:[],parties:[],
+settings:{name:'کامران میڈیکل اسٹور',phone:'',address:'',currency:'روپے'}
+};
+const $=x=>document.getElementById(x);
+const date=()=>new Date().toISOString().slice(0,10);
+const fmt=n=>Number(n||0).toLocaleString('en-PK',{maximumFractionDigits:2});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+$('buyDate').value=date();
+$('saleDate').value=date();
+
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+b.classList.add('active');
+$(b.dataset.tab).classList.add('active');
+refresh();
+});
+
+function save(){localStorage.setItem(K,JSON.stringify(d));refresh()}
+
+function addMed(){
+let name=$('mn').value.trim();
+if(!name)return alert('دوا کا نام درج کریں');
+d.meds.push({
+id:Date.now()+Math.random(),name,company:$('mc').value,
+barcode:$('mb').value,batch:$('batch').value,exp:$('exp').value,
+min:+$('min').value||0,cost:+$('cost').value||0,
+price:+$('price').value||0,qty:+$('qty').value||0
+});
+['mn','mc','mb','batch','exp','cost','price'].forEach(x=>$(x).value='');
+$('qty').value=0;
+save();
+}
+
+function renderM(){
+let q=($('searchMed').value||'').toLowerCase();
+$('medRows').innerHTML=d.meds.filter(m=>(m.name+' '+m.company).toLowerCase().includes(q))
+.map(m=>`<tr><td>${esc(m.name)}</td><td>${esc(m.company)}</td><td>${esc(m.batch)}</td><td>${esc(m.exp)}</td><td>${m.qty}</td><td>${fmt(m.cost)}</td><td>${fmt(m.price)}</td></tr>`).join('')
+||'<tr><td colspan="7">کوئی دوا نہیں</td></tr>';
+}
+
+function selects(){
+['buyMed','saleMed'].forEach(id=>{
+let v=$(id).value;
+$(id).innerHTML=d.meds.map(m=>`<option value="${m.id}">${esc(m.name)} — اسٹاک ${m.qty}</option>`).join('')
+||'<option value="">پہلے دوا شامل کریں</option>';
+$(id).value=v;
+});
+$('buyMed').onchange=()=>{
+let m=d.meds.find(x=>x.id==$('buyMed').value);
+if(m)$('buyCost').value=m.cost;
+};
+$('saleMed').onchange=()=>{
+let m=d.meds.find(x=>x.id==$('saleMed').value);
+if(m)$('salePrice').value=m.price;
+};
+}
+
+function buy(){
+let m=d.meds.find(x=>x.id==$('buyMed').value);
+let q=+$('buyQty').value,c=+$('buyCost').value;
+if(!m||q<=0)return alert('دوا اور مقدار درست درج کریں');
+m.qty+=q;m.cost=c;
+d.buys.unshift({
+date:$('buyDate').value||date(),supplier:$('supplier').value,
+invoice:$('invoice').value,med:m.name,qty:q,total:q*c
+});
+save();
+}
+
+function sell(){
+let m=d.meds.find(x=>x.id==$('saleMed').value);
+let q=+$('saleQty').value,p=+$('salePrice').value;
+if(!m||q<=0||q>m.qty)return alert('اسٹاک ناکافی ہے یا مقدار غلط ہے');
+let total=q*p,paid=Math.min(total,+$('paid').value||0);
+let s={
+date:$('saleDate').value||date(),
+bill:'KMS-'+Date.now().toString().slice(-7),
+customer:$('customer').value||'واک اِن کسٹمر',
+phone:$('phone').value,med:m.name,qty:q,total,paid,
+due:total-paid,profit:q*(p-m.cost),price:p
+};
+m.qty-=q;d.sales.unshift(s);d.last=s;save();showBill(s);
+}
+
+function showBill(s){
+$('bill').innerHTML=`
+<div class="center"><h2>${esc(d.settings.name)}</h2>
+${esc(d.settings.address)}<br>${esc(d.settings.phone)}<hr></div>
+<p>بل نمبر: ${s.bill}　 تاریخ: ${s.date}</p>
+<p>کسٹمر: ${esc(s.customer)}　 فون: ${esc(s.phone)}</p>
+<table style="min-width:0">
+<tr><th>دوا</th><th>تعداد</th><th>فی قیمت</th><th>کل</th></tr>
+<tr><td>${esc(s.med)}</td><td>${s.qty}</td><td>${fmt(s.price)}</td><td>${fmt(s.total)}</td></tr>
+</table>
+<h3>کل: ${fmt(s.total)} ${esc(d.settings.currency)}</h3>
+<p>وصول: ${fmt(s.paid)}　 بقایا: ${fmt(s.due)}</p>
+<br>دستخط: __________________
+<p class="center">شکریہ، دوبارہ تشریف لائیں</p>`;
+}
+
+function printBill(){
+if(!d.last)return alert('پہلے فروخت کا بل بنائیں');
+showBill(d.last);window.print();
+}
+
+function addParty(){
+if(!$('partyName').value.trim())return alert('نام درج کریں');
+d.parties.push({
+name:$('partyName').value,phone:$('partyPhone').value,
+type:$('partyType').value,due:+$('partyDue').value||0,
+address:$('partyAddress').value
+});
+save();
+}
+
+function renderParty(){
+$('partyRows').innerHTML=d.parties.map(p=>`
+<tr><td>${esc(p.name)}</td><td>${p.type}</td>
+<td>${esc(p.phone)}</td><td>${fmt(p.due)}</td>
+<td>${esc(p.address)}</td></tr>`).join('');
+}
+
+function periodOk(x,p){
+if(p==='all')return true;
+if(p==='day')return x===date();
+let a=new Date(x),b=new Date();
+return p==='month'
+?a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()
+:a.getFullYear()===b.getFullYear();
+}
+
+function renderReport(){
+let p=$('period').value;
+let ss=d.sales.filter(s=>periodOk(s.date,p));
+let bb=d.buys.filter(x=>periodOk(x.date,p));
+$('rs').textContent=fmt(ss.reduce((a,x)=>a+x.total,0));
+$('rb').textContent=fmt(bb.reduce((a,x)=>a+x.total,0));
+$('rp').textContent=fmt(ss.reduce((a,x)=>a+x.profit,0));
+$('rd').textContent=fmt(d.sales.reduce((a,x)=>a+x.due,0));
+$('reportRows').innerHTML=ss.map(s=>`
+<tr><td>${s.date}</td><td>${s.bill}</td><td>${esc(s.customer)}</td>
+<td>${fmt(s.total)}</td><td>${fmt(s.paid)}</td><td>${fmt(s.due)}</td>
+<td>${fmt(s.profit)}</td></tr>`).join('');
+}
+
+function home(){
+let ss=d.sales.filter(s=>s.date===date());
+$('count').textContent=d.meds.length;
+$('stock').textContent=d.meds.reduce((a,m)=>a+m.qty,0);
+$('todaySales').textContent=fmt(ss.reduce((a,s)=>a+s.total,0));
+$('todayProfit').textContent=fmt(ss.reduce((a,s)=>a+s.profit,0));
+let a=[];
+d.meds.forEach(m=>{
+if(m.qty<=m.min)a.push(`<div class="notice">کم اسٹاک: ${esc(m.name)} (${m.qty})</div>`);
+if(m.exp){
+let days=(new Date(m.exp)-new Date(date()))/86400000;
+if(days<0)a.push(`<div class="notice">ایکسپائر: ${esc(m.name)} — ${m.exp}</div>`);
+else if(days<=90)a.push(`<div class="notice">قریب ایکسپائری: ${esc(m.name)} — ${m.exp}</div>`);
+}
+});
+$('alerts').innerHTML=a.join('')||'کوئی الرٹ نہیں';
+}
+
+function renderBuys(){
+$('buyRows').innerHTML=d.buys.map(x=>`
+<tr><td>${x.date}</td><td>${esc(x.supplier)}</td>
+<td>${esc(x.invoice)}</td><td>${esc(x.med)}</td>
+<td>${x.qty}</td><td>${fmt(x.total)}</td></tr>`).join('');
+}
+
+function settingsUI(){
+$('storeName').value=d.settings.name;
+$('storePhone').value=d.settings.phone;
+$('storeAddress').value=d.settings.address;
+$('currency').value=d.settings.currency;
+$('headInfo').textContent=[d.settings.phone,d.settings.address].filter(Boolean).join(' | ')
+||'آف لائن میڈیکل اسٹور مینجمنٹ';
+}
+
+function saveSettings(){
+d.settings={
+name:$('storeName').value,phone:$('storePhone').value,
+address:$('storeAddress').value,currency:$('currency').value
+};
+save();alert('سیٹنگز محفوظ ہو گئیں');
+}
+
+function backup(){
+let a=document.createElement('a');
+let u=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'}));
+a.href=u;a.download='KMS-backup-'+date()+'.json';a.click();
+URL.revokeObjectURL(u);
+}
+
+function restore(e){
+let f=e.target.files[0];if(!f)return;
+let r=new FileReader();
+r.onload=()=>{
+try{
+let x=JSON.parse(r.result);
+if(!x.meds||!x.sales)throw 0;
+if(confirm('موجودہ ڈیٹا تبدیل کرکے بیک اپ بحال کریں؟')){d=x;save()}
+}catch(_){alert('غلط بیک اپ فائل')}
+};
+r.readAsText(f);
+}
+
+function csv(t){
+let rows=t==='stock'
+?[['Medicine','Company','Batch','Expiry','Qty','Cost','Sale Price'],
+...d.meds.map(m=>[m.name,m.company,m.batch,m.exp,m.qty,m.cost,m.price])]
+:t==='sales'
+?[['Date','Bill','Customer','Medicine','Qty','Total','Paid','Due','Profit'],
+...d.sales.map(s=>[s.date,s.bill,s.customer,s.med,s.qty,s.total,s.paid,s.due,s.profit])]
+:[['Date','Supplier','Invoice','Medicine','Qty','Total'],
+...d.buys.map(x=>[x.date,x.supplier,x.invoice,x.med,x.qty,x.total])];
+let content='\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
+let a=document.createElement('a');
+let u=URL.createObjectURL(new Blob([content],{type:'text/csv;charset=utf-8'}));
+a.href=u;a.download='KMS-'+t+'.csv';a.click();URL.revokeObjectURL(u);
+}
+
+function refresh(){
+renderM();selects();renderBuys();renderParty();
+home();renderReport();settingsUI();
+if(d.last)showBill(d.last);
+}
+refresh();
+</script>
+</body>
+</html>
